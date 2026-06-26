@@ -219,10 +219,10 @@ class MiniMaxM3MLP(nn.Module):
             reduce_results=reduce_results,
             prefix=f"{prefix}.down_proj",
         )
-        if config.hidden_act != "swigluoai":
+        if config.hidden_act not in ("swigluoai", "silu"):
             raise ValueError(
                 f"Unsupported activation: {config.hidden_act}. "
-                "Only swigluoai is supported."
+                "Only swigluoai and silu are supported."
             )
         # gate * sigmoid(alpha * gate) * (up + beta), with both halves clamped.
         # Kept as our fp32 Triton kernel (not the #22 SWIGLUOAI_UNINTERLEAVE op
