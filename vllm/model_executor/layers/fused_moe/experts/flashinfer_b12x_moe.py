@@ -158,7 +158,10 @@ class FlashInferB12xExperts(mk.FusedMoEExpertsModular):
 
     @staticmethod
     def _supports_activation(activation: MoEActivation) -> bool:
-        return activation == MoEActivation.SILU
+        return activation in (
+            MoEActivation.SILU,
+            MoEActivation.SWIGLUOAI_UNINTERLEAVE,
+        )
 
     @staticmethod
     def _supports_parallel_config(moe_parallel_config: FusedMoEParallelConfig) -> bool:
@@ -243,4 +246,7 @@ class FlashInferB12xExperts(mk.FusedMoEExpertsModular):
             num_local_experts=self.num_local_experts,
             output_dtype=self.out_dtype,
             output=output,
+            swiglu_alpha=self.quant_config.gemm1_alpha or 1.0,
+            swiglu_beta=self.quant_config.gemm1_beta or 0.0,
+            clamp_limit=self.quant_config.gemm1_clamp_limit,
         )
